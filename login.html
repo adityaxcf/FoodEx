@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="header">
+        <h1>🍔 FoodEx</h1>
+        <p>Order food from your favourite restaurants</p>
+    </div>
+
+    <div class="container">
+
+        <h2>Login</h2>
+
+        <select id="role">
+            <option value="customer">Customer</option>
+            <option value="admin">Admin (Hotel Owner)</option>
+        </select>
+
+        <input type="text"     id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+
+        <button class="blue" onclick="login()">Login</button>
+        <br><br>
+        New customer? <a href="/register">Register</a>
+
+    </div>
+
+    <script>
+
+        async function login()
+        {
+            let role=document.getElementById("role").value;
+            let username=document.getElementById("username").value;
+            let password=document.getElementById("password").value;
+
+            if(username==""||password=="")
+            {
+                alert("Please fill all fields");
+                return;
+            }
+
+            let data=await (await fetch("/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role,username,password})})).json();
+
+            if(data.success)
+            {
+                localStorage.setItem("username", username);
+                localStorage.setItem("role", role);
+
+                if(role=="admin")
+                {
+                    localStorage.setItem("hotel", data.hotel);
+                    window.location.href="/admin";
+                }
+                else
+                {
+                    window.location.href="/dashboard";
+                }
+            }
+            else
+            {
+                alert("Invalid Login");
+            }
+        }
+
+    </script>
+
+</body>
+</html>

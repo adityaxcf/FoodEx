@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Burger King</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="header">
+        <h1>🍔 Burger King</h1>
+        <p>Home of the Whopper</p>
+    </div>
+
+    <div class="container">
+
+        <div class="nav">
+            <a href="/dashboard">Back</a>
+            <a href="/orders">My Orders</a>
+            <a href="/login">Logout</a>
+        </div>
+
+        <h2>Menu</h2>
+        <ul id="foodList"></ul>
+
+        <hr>
+
+        <h2>Place Order</h2>
+
+        <input type="text" id="customer_name" placeholder="Your Name">
+        <input type="text" id="phone"         placeholder="Phone Number">
+        <input type="text" id="address"       placeholder="Delivery Address">
+
+        <select id="food_name">
+            <option value="">Select Food</option>
+        </select>
+
+        <button class="green" onclick="placeOrder()">Order Now</button>
+
+    </div>
+
+    <script>
+
+        async function loadFoods()
+        {
+            let data=await (await fetch("/foods?restaurant_name=Burger King")).json();
+            let foodList=document.getElementById("foodList");
+            let dropdown=document.getElementById("food_name");
+            foodList.innerHTML="";
+
+            data.forEach(function(f)
+            {
+                foodList.innerHTML+=`<li>${f.food_name} | ${f.category} | ₹${f.price} | ${f.delivery_time} mins</li>`;
+                dropdown.innerHTML+=`<option value="${f.food_name}">${f.food_name} - ₹${f.price}</option>`;
+            });
+        }
+
+        async function placeOrder()
+        {
+            let customer_name=document.getElementById("customer_name").value;
+            let phone=document.getElementById("phone").value;
+            let address=document.getElementById("address").value;
+            let food_name=document.getElementById("food_name").value;
+            let username=localStorage.getItem("username");
+
+            if(customer_name==""||phone==""||address==""||food_name=="")
+            {
+                alert("Please fill all fields");
+                return;
+            }
+
+            if(phone.length!=10)
+            {
+                alert("Phone must be 10 digits");
+                return;
+            }
+
+            await fetch("/placeOrder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({customer_name,phone,address,food_name,hotel_name:"Burger King",username})});
+
+            alert("Order Placed Successfully!");
+            window.location.href="/orders";
+        }
+
+        loadFoods();
+
+    </script>
+
+</body>
+</html>

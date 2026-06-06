@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Orders</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="header">
+        <h1>🍔 FoodEx</h1>
+        <p>Track your orders</p>
+    </div>
+
+    <div class="container">
+
+        <div class="nav">
+            <a href="/dashboard">Home</a>
+            <a href="/orders">My Orders</a>
+            <a href="/login">Logout</a>
+        </div>
+
+        <h2>My Orders</h2>
+        <ul id="orderList"></ul>
+
+    </div>
+
+    <script>
+
+        async function loadOrders()
+        {
+            let username=localStorage.getItem("username");
+
+            let data=await (await fetch("/getorders?username="+username)).json();
+            let orderList=document.getElementById("orderList");
+            orderList.innerHTML="";
+
+            if(data.length==0)
+            {
+                orderList.innerHTML="<li>No orders yet!</li>";
+                return;
+            }
+
+            data.forEach(function(o)
+            {
+                orderList.innerHTML+=
+                `<li>
+                    ${o.food_name} | ${o.hotel_name} | ${o.address} | Delivered ✅
+                    <br><b>Keep cash or UPI ready!</b>
+                </li>`;
+            });
+        }
+
+        loadOrders();
+
+    </script>
+
+</body>
+</html>

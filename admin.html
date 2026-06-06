@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="header">
+        <h1>🍔 Admin Panel</h1>
+        <p id="hotelName"></p>
+    </div>
+
+    <div class="container">
+
+        <div class="nav">
+            <a href="/admin">My Menu</a>
+            <a href="/login">Logout</a>
+        </div>
+
+        <h2>Add Food Item</h2>
+
+        <input type="hidden" id="editId">
+        <input type="text"   id="food_name"  placeholder="Food Name">
+
+        <select id="category">
+            <option value="">Select Category</option>
+            <option value="Veg">Veg</option>
+            <option value="Non-Veg">Non-Veg</option>
+            <option value="Beverage">Beverage</option>
+        </select>
+
+        <input type="number" id="price"         placeholder="Price">
+        <input type="number" id="delivery_time" placeholder="Delivery Time (mins)">
+
+        <button class="green" onclick="addFood()">Add</button>
+        <button class="orange" id="editBtn" onclick="updateFood()" style="display:none;">Update</button>
+
+        <hr>
+
+        <h2>My Menu</h2>
+        <ul id="foodList"></ul>
+
+    </div>
+
+    <script>
+
+        let hotel=localStorage.getItem("hotel");
+        document.getElementById("hotelName").innerText=hotel;
+
+        async function loadFoods()
+        {
+            let data=await (await fetch("/foods?restaurant_name="+hotel)).json();
+            let foodList=document.getElementById("foodList");
+            foodList.innerHTML="";
+
+            data.forEach(function(f)
+            {
+                foodList.innerHTML+=
+                `<li>
+                    ${f.food_name} | ${f.category} | ₹${f.price} | ${f.delivery_time} mins
+                    <button class="orange" onclick="editFood(${f.id},'${f.food_name}','${f.category}',${f.price},${f.delivery_time})">Edit</button>
+                    <button class="red"    onclick="deleteFood(${f.id})">Delete</button>
+                </li>`;
+            });
+        }
+
+        async function addFood()
+        {
+            let food_name=document.getElementById("food_name").value;
+            let category=document.getElementById("category").value;
+            let price=document.getElementById("price").value;
+            let delivery_time=document.getElementById("delivery_time").value;
+
+            if(food_name==""||category==""||price==""||delivery_time=="")
+            {
+                alert("Please fill all fields");
+                return;
+            }
+
+            await fetch("/addFood",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({food_name,category,price,delivery_time,restaurant_name:hotel})});
+
+            alert("Food Added!");
+            clearForm();
+            loadFoods();
+        }
+
+        function editFood(id,food_name,category,price,delivery_time)
+        {
+            document.getElementById("editId").value=id;
+            document.getElementById("food_name").value=food_name;
+            document.getElementById("category").value=category;
+            document.getElementById("price").value=price;
+            document.getElementById("delivery_time").value=delivery_time;
+            document.getElementById("editBtn").style.display="inline";
+        }
+
+        async function updateFood()
+        {
+            let id=document.getElementById("editId").value;
+            let food_name=document.getElementById("food_name").value;
+            let category=document.getElementById("category").value;
+            let price=document.getElementById("price").value;
+            let delivery_time=document.getElementById("delivery_time").value;
+
+            await fetch("/updateFood/"+id,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({food_name,category,price,delivery_time})});
+
+            alert("Food Updated!");
+            document.getElementById("editBtn").style.display="none";
+            clearForm();
+            loadFoods();
+        }
+
+        async function deleteFood(id)
+        {
+            await fetch("/deleteFood/"+id,{method:"DELETE"});
+            alert("Food Deleted!");
+            loadFoods();
+        }
+
+        function clearForm()
+        {
+            document.getElementById("food_name").value="";
+            document.getElementById("category").value="";
+            document.getElementById("price").value="";
+            document.getElementById("delivery_time").value="";
+            document.getElementById("editId").value="";
+        }
+
+        loadFoods();
+
+    </script>
+
+</body>
+</html>

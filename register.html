@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="header">
+        <h1>🍔 FoodEx</h1>
+        <p>Order food from your favourite restaurants</p>
+    </div>
+
+    <div class="container">
+
+        <h2>Register</h2>
+
+        <input type="text"     id="username" placeholder="Username">
+        <input type="text"     id="email"    placeholder="Email">
+        <input type="password" id="password" placeholder="Password">
+
+        <button class="green" onclick="register()">Register</button>
+        <br><br>
+        Already have an account? <a href="/login">Login</a>
+
+    </div>
+
+    <script>
+
+        async function register()
+        {
+            let username=document.getElementById("username").value;
+            let email=document.getElementById("email").value;
+            let password=document.getElementById("password").value;
+
+            if(username==""||email==""||password=="")
+            {
+                alert("Please fill all fields");
+                return;
+            }
+
+            if(password.length<6)
+            {
+                alert("Password must be atleast 6 characters");
+                return;
+            }
+
+            let pattern=/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if(!pattern.test(email))
+            {
+                alert("Invalid Email");
+                return;
+            }
+
+            await fetch("/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,email,password})});
+
+            alert("Registration Successful");
+            window.location.href="/login";
+        }
+
+    </script>
+
+</body>
+</html>
